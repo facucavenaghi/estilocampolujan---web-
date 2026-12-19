@@ -49,6 +49,8 @@ URI que queda es el ícono SVG de WhatsApp en el CSS (`--wpp-ico`), a propósito
    antes de editar.
 6. **Nunca** vuelvas a meter imágenes en base64 dentro de `index.html`: toda foto
    nueva va como archivo en `fotos/`.
+   Además generá su miniatura con el mismo nombre en `fotos/mini/` (JPEG, lado
+   menor 400 px, calidad ~64): es la que muestran las tarjetas vía `mini()`.
 
 ## Mapa del archivo (dónde está cada cosa)
 

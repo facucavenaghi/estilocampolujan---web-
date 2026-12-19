@@ -1097,6 +1097,13 @@ function fmt(n){return n>0?'$'+n.toLocaleString('es-AR'):'Consultar';}
 // Solo foto propia (nombre exacto): nunca la de un producto parecido.
 function notaDe(nombre){ for(const c in PRODUCTOS) for(const p of PRODUCTOS[c]) if(p[0] === nombre) return p[3] || ''; return ''; }
 function getFoto(nombre){ return FOTOS[nombre] || null; }
+// Miniatura liviana (fotos/mini/) para tarjetas, listas y carrito. La foto grande se baja solo al ampliarla.
+function mini(url){ return url ? url.replace(/^fotos\/(?!mini\/|inicio-)/, 'fotos/mini/') : url; }
+// Si a una foto le falta la miniatura, usa la grande
+document.addEventListener('error', function(e){
+  const t = e.target, s = t && t.tagName === 'IMG' && t.getAttribute('src');
+  if(s && s.indexOf('fotos/mini/') === 0) t.src = s.replace('fotos/mini/', 'fotos/');
+}, true);
 
 function buildHome(){
   // Set hero images from FOTOS (avoids HTML corruption of large base64)
@@ -1126,7 +1133,7 @@ function buildHome(){
   };
   grid.innerHTML = Object.keys(PRODUCTOS).map(cat => { const cover = catCover(cat); return `
     <button class="cat-preview-card reveal${cover?' has-cover':''}" onclick="showCatalogo('${cat}')">
-      ${cover ? `<img class="cpc-img" src="${cover}" alt="" loading="lazy" decoding="async">` : `<span class="cpi">${CAT_ICONS[cat]||'🪵'}</span>`}
+      ${cover ? `<img class="cpc-img" src="${mini(cover)}" alt="" loading="lazy" decoding="async">` : `<span class="cpi">${CAT_ICONS[cat]||'🪵'}</span>`}
       <span class="cpn">${cat}</span>
     </button>`; }).join('');
 
@@ -1148,7 +1155,7 @@ function buildHome(){
       const precio = prod ? prod[2] : 0;
       const msg = encodeURIComponent(`Hola! Me interesa el/la ${nom}`);
       return `<div class="dest-card reveal" onclick="showCatalogo('${cat}')">
-        ${foto ? `<img class="dest-card-img" src="${foto}" alt="${nom}" loading="lazy" decoding="async">` : `<div class="dest-card-nofoto"><svg class="ui-ico" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg></div>`}
+        ${foto ? `<img class="dest-card-img" src="${mini(foto)}" alt="${nom}" loading="lazy" decoding="async">` : `<div class="dest-card-nofoto"><svg class="ui-ico" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg></div>`}
         <div class="dest-card-body">
           <div class="dest-card-nom">${nom}</div>
           <div class="dest-card-precio${precio===0?' consultar':''}">${fmt(precio)}</div>
@@ -1176,8 +1183,8 @@ function buildCatalogo(){
         const multiKeys = FOTOS_MULTI[nom];
         const imgHtml = foto
           ? (multiKeys
-            ? `<div class="prod-card-multi" data-nom="${nom}" data-med="${med}" data-precio="${precio}" data-idx="0"><img class="prod-card-img" src="${FOTOS[multiKeys[0]]}" alt="${nom}" loading="lazy" decoding="async"><div class="multi-dots">${multiKeys.map((_,i)=>`<span class="mdot${i===0?' active':''}"></span>`).join('')}</div></div>`
-            : `<div class="prod-card-media"><img class="prod-card-img" src="${foto}" alt="${nom}" onclick="openLb('${nom.replace(/'/g,"\'")}','${med.replace(/'/g,"\'")}',${precio},'${foto.substring(0,50)}')" loading="lazy" decoding="async"></div>`)
+            ? `<div class="prod-card-multi" data-nom="${nom}" data-med="${med}" data-precio="${precio}" data-idx="0"><img class="prod-card-img" src="${mini(FOTOS[multiKeys[0]])}" alt="${nom}" loading="lazy" decoding="async"><div class="multi-dots">${multiKeys.map((_,i)=>`<span class="mdot${i===0?' active':''}"></span>`).join('')}</div></div>`
+            : `<div class="prod-card-media"><img class="prod-card-img" src="${mini(foto)}" alt="${nom}" onclick="openLb('${nom.replace(/'/g,"\'")}','${med.replace(/'/g,"\'")}',${precio},'${foto.substring(0,50)}')" loading="lazy" decoding="async"></div>`)
           : `<div class="prod-card-nofoto">Sin foto</div>`;
         return `<div class="prod-card reveal">
           ${imgHtml}
@@ -1200,7 +1207,7 @@ function buildCatalogo(){
 
         <div class="ropero-intro">
           <div class="ropero-gallery">
-            ${[1,2,3].map(n => FOTOS['_ropero_'+n] ? `<img class="ropero-gallery-img" src="${FOTOS['_ropero_'+n]}" alt="Roperos" loading="lazy" decoding="async">` : '').join('')}
+            ${[1,2,3].map(n => FOTOS['_ropero_'+n] ? `<img class="ropero-gallery-img" src="${mini(FOTOS['_ropero_'+n])}" alt="Roperos" loading="lazy" decoding="async">` : '').join('')}
           </div>
           <div class="ropero-texto-bloque">
             <p class="ropero-texto">Fabricamos roperos a medida en pino macizo, desde <strong>0,80 m hasta 2,20 m de ancho</strong>. Mismo diseño, todos los colores y terminaciones a elección. Consultanos para armar el ropero ideal para tu espacio.</p>
@@ -1223,8 +1230,8 @@ function buildCatalogo(){
       const multiKeys = FOTOS_MULTI[nom];
       const imgHtml = foto
         ? (multiKeys
-          ? `<div class="prod-card-multi" data-nom="${nom}" data-med="${med}" data-precio="${precio}" data-idx="0"><img class="prod-card-img" src="${FOTOS[multiKeys[0]]}" alt="${nom}" loading="lazy" decoding="async"><div class="multi-dots">${multiKeys.map((_,i)=>`<span class="mdot${i===0?' active':''}"></span>`).join('')}</div></div>`
-          : `<div class="prod-card-media"><img class="prod-card-img" src="${foto}" alt="${nom}" onclick="openLb('${nom.replace(/'/g,"\\'")}','${med.replace(/'/g,"\\'")}',${precio},'${foto.substring(0,50)}')" loading="lazy" decoding="async"></div>`)
+          ? `<div class="prod-card-multi" data-nom="${nom}" data-med="${med}" data-precio="${precio}" data-idx="0"><img class="prod-card-img" src="${mini(FOTOS[multiKeys[0]])}" alt="${nom}" loading="lazy" decoding="async"><div class="multi-dots">${multiKeys.map((_,i)=>`<span class="mdot${i===0?' active':''}"></span>`).join('')}</div></div>`
+          : `<div class="prod-card-media"><img class="prod-card-img" src="${mini(foto)}" alt="${nom}" onclick="openLb('${nom.replace(/'/g,"\\'")}','${med.replace(/'/g,"\\'")}',${precio},'${foto.substring(0,50)}')" loading="lazy" decoding="async"></div>`)
         : `<div class="prod-card-nofoto">Sin foto</div>`;
       return `<div class="prod-card reveal">
         ${imgHtml}
@@ -1249,7 +1256,7 @@ function buildCatalogo(){
         <div class="mimbre-intro">
           <p class="mimbre-texto">Contamos con una <strong>amplia variedad de productos en mimbre</strong>: canastos, canastas, bandejas, cestos para ropa, cestos leñeros, bolsos, y mucho más. En todos los tamaños y estilos. Visitanos o consultanos para ver disponibilidad.</p>
           <div class="mimbre-gallery">
-            ${[1,2,3].map(n => FOTOS['_mimbre_'+n] ? `<img class="mimbre-gallery-img" src="${FOTOS['_mimbre_'+n]}" alt="Mimbre" loading="lazy" decoding="async">` : '').join('')}
+            ${[1,2,3].map(n => FOTOS['_mimbre_'+n] ? `<img class="mimbre-gallery-img" src="${mini(FOTOS['_mimbre_'+n])}" alt="Mimbre" loading="lazy" decoding="async">` : '').join('')}
           </div>
           <div class="mimbre-cta">
             <a class="mimbre-wpp-btn" href="https://wa.me/${WPP}?text=${encodeURIComponent('Hola! Me interesa ver la sección de mimbre, ¿qué variedades tienen disponibles?')}" target="_blank">Consultar por WhatsApp</a>
@@ -1332,7 +1339,7 @@ function openLb(nom, med, precio, fotoKey){
   document.getElementById('lbDots').innerHTML = '';
   document.getElementById('lbPrev').style.display = 'none';
   document.getElementById('lbNext').style.display = 'none';
-  document.getElementById('lbImg').src = foto;
+  lbShow(foto);
   document.getElementById('lbNombre').textContent = nom;
   document.getElementById('lbMedida').textContent = [med, notaDe(nom)].filter(Boolean).join(' · ');
   document.getElementById('lbPrecio').textContent = precio>0?'$'+precio.toLocaleString('es-AR'):'Consultar precio';
@@ -1342,11 +1349,19 @@ function openLb(nom, med, precio, fotoKey){
   document.body.style.overflow='hidden';
 }
 
-let _lbImgs = [], _lbIdx = 0;
+let _lbImgs = [], _lbIdx = 0, _lbUrl = '';
+function lbShow(url){
+  const el = document.getElementById('lbImg'), big = new Image();
+  _lbUrl = url;
+  big.src = url;
+  if(big.complete && big.naturalWidth){ el.src = url; return; }
+  el.src = mini(url);
+  big.onload = () => { if(_lbUrl === url) el.src = url; };
+}
 
 function lbSetImg(idx){
   _lbIdx = idx;
-  document.getElementById('lbImg').src = _lbImgs[idx];
+  lbShow(_lbImgs[idx]);
   if(window.softSwap) softSwap(document.getElementById('lbImg'));
   document.querySelectorAll('.lb-dot').forEach((d,i) => d.classList.toggle('active', i===idx));
 }
@@ -1391,14 +1406,25 @@ function initCarousels(){
     const dots = el.querySelectorAll('.mdot');
 
     function goTo(n){
-      idx = (n + keys.length) % keys.length;
-      img.src = FOTOS[keys[idx]];
-      if(window.softSwap) softSwap(img);
-      dots.forEach((d,i) => d.classList.toggle('active', i===idx));
+      const to = (n + keys.length) % keys.length, url = mini(FOTOS[keys[to]]), pre = new Image();
+      idx = to;
+      const swap = () => {
+        if(idx !== to) return;
+        img.src = url;
+        if(window.softSwap) softSwap(img);
+        dots.forEach((d,i) => d.classList.toggle('active', i===to));
+      };
+      pre.onload = pre.onerror = swap;
+      pre.src = url;
+    }
+    function visible(){
+      if(document.hidden || !el.offsetParent) return false;
+      const r = el.getBoundingClientRect();
+      return r.bottom > 0 && r.top < innerHeight;
     }
 
     // Auto-advance
-    setInterval(() => goTo(idx + 1), 3000);
+    setInterval(() => { if(visible() && img.complete) goTo(idx + 1); }, 3000);
 
     // Add arrow buttons
     const prev = document.createElement('button');
@@ -1998,7 +2024,7 @@ document.addEventListener('click', function(e){
     }).join('') + '</ul>';
     // miniaturas: src por propiedad (no se concatenan data URIs gigantes en el HTML)
     var imgs = body.querySelectorAll('.cart-thumb img');
-    for(var j = 0; j < imgs.length; j++){ var src = thumb(ls[j].nom); if(src) imgs[j].src = src; }
+    for(var j = 0; j < imgs.length; j++){ var src = thumb(ls[j].nom); if(src) imgs[j].src = mini(src); }
     var tt = totals(ls);
     var href = 'https://wa.me/' + WPP + '?text=' + encodeURIComponent(message(ls));
     foot.innerHTML =
@@ -2247,7 +2273,7 @@ document.addEventListener('click', function(e){
       '<p class="srch-lbl">' + r.length + (r.length === 1 ? ' producto' : ' productos') + (r.length > MAX ? ' · se muestran ' + MAX : '') + '</p>' +
       shown.map(function(it, i){
         var p = it.p, f = getFoto(p[0]), sub = [p[1], p[3]].filter(Boolean).join(' · ') || (CAT_LABELS[it.cat] || it.cat);
-        return '<button type="button" class="srch-item" data-i="' + i + '"><span class="srch-th">' + (f ? '<img src="' + esc(f) + '" alt="" loading="lazy" decoding="async">' : 'Sin foto') + '</span>' +
+        return '<button type="button" class="srch-item" data-i="' + i + '"><span class="srch-th">' + (f ? '<img src="' + esc(mini(f)) + '" alt="" loading="lazy" decoding="async">' : 'Sin foto') + '</span>' +
           '<span class="srch-tx"><span class="srch-nm">' + esc(p[0]) + '</span><span class="srch-md">' + esc(sub) + '</span></span>' +
           '<span class="srch-pr' + (p[2] > 0 ? '' : ' consultar') + '">' + fmt(p[2]) + '</span></button>';
       }).join('') + ask(q, '¿No es lo que buscabas?');
