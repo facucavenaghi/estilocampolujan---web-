@@ -50,7 +50,7 @@ URI que queda es el ícono SVG de WhatsApp en el CSS (`--wpp-ico`), a propósito
 6. **Nunca** vuelvas a meter imágenes en base64 dentro de `index.html`: toda foto
    nueva va como archivo en `fotos/`.
    Además generá su miniatura con el mismo nombre en `fotos/mini/` (JPEG, lado
-   menor 400 px, calidad ~64): es la que muestran las tarjetas vía `mini()`.
+   menor 500 px, calidad ~66): es la que muestran las tarjetas vía `mini()`.
 
 ## Mapa del archivo (dónde está cada cosa)
 
@@ -58,7 +58,7 @@ Los números de línea son aproximados; confirmá siempre con Grep antes de edit
 
 | Qué | Dónde |
 |---|---|
-| `<head>`: meta description, Open Graph/Twitter, `preload` de `fotos/inicio-1.jpg`, Google Fonts | ~línea 1–22 |
+| `<head>`: meta description, Open Graph/Twitter, `preload` de la primera foto de `PORTADA` (`fotos/portada-*.jpg` compu, `portada-m-*.jpg` celular), Google Fonts | ~línea 1–22 |
 | `<style>` con todo el CSS (capas: original → "RÚSTICO PREMIUM" → Instagram/carrito → "TIPOGRAFÍA" al final) | ~línea 23–810 |
 | Meta Pixel | ~línea 812–828 (**no tocar**) |
 | Nav (`#siteNav`, `.nav-actions` con IG + WhatsApp + carrito) + menú mobile | ~línea 833–857 |
